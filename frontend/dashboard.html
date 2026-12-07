@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Dashboard</title>
+  <style>
+    body { font-family: Arial; margin:30px; }
+    table { border-collapse: collapse; margin-top:15px; }
+    td, th { border:1px solid #ccc; padding:6px 12px; }
+  </style>
+</head>
+<body>
+  <h1>Dashboard</h1>
+  <p id="who"></p>
+  <button id="out">Logout</button>
+  <h3>Students</h3>
+  <table id="t"></table>
+  <script src="api.js"></script>
+  <script>
+    (async () => {
+      const me = await api("/api/user");
+      if (!me.ok) return (location.href = "login.html");
+      const user = await me.json();
+      document.getElementById("who").textContent = "Logged in as " + user.name;
+
+      const res = await api("/api/students");
+      const data = await res.json();
+      const rows = data.data || data;
+      document.getElementById("t").innerHTML =
+        "<tr><th>ID</th><th>Name</th></tr>" +
+        rows.map(s => `<tr><td>${s.id}</td><td>${s.name ?? ""}</td></tr>`).join("");
+    })();
+
+    document.getElementById("out").onclick = async () => {
+      await api("/logout", { method: "POST" });
+      location.href = "login.html";
+    };
+  </script>
+</body>
+</html>
